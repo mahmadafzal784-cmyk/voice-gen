@@ -1,0 +1,696 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Expressive Text-to-Speech Converter</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #1a2a6c, #b21f1f, #fdbb2d);
+            color: #333;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background-color: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+        }
+        
+        header {
+            background: linear-gradient(to right, #1a2a6c, #b21f1f);
+            color: white;
+            padding: 25px;
+            text-align: center;
+        }
+        
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+        
+        .subtitle {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+        
+        .main-content {
+            padding: 30px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+        }
+        
+        @media (max-width: 768px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        .input-section, .settings-section {
+            display: flex;
+            flex-direction: column;
+        }
+        
+        h2 {
+            color: #1a2a6c;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #eee;
+        }
+        
+        textarea {
+            width: 100%;
+            height: 200px;
+            padding: 15px;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            font-size: 16px;
+            resize: vertical;
+            margin-bottom: 20px;
+            transition: border-color 0.3s;
+        }
+        
+        textarea:focus {
+            outline: none;
+            border-color: #1a2a6c;
+        }
+        
+        .char-count {
+            text-align: right;
+            color: #666;
+            margin-bottom: 20px;
+        }
+        
+        .control-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        
+        button {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            flex: 1;
+            min-width: 120px;
+        }
+        
+        .play-btn {
+            background-color: #4CAF50;
+            color: white;
+        }
+        
+        .play-btn:hover {
+            background-color: #45a049;
+            transform: translateY(-2px);
+        }
+        
+        .pause-btn {
+            background-color: #FF9800;
+            color: white;
+        }
+        
+        .pause-btn:hover {
+            background-color: #e68a00;
+            transform: translateY(-2px);
+        }
+        
+        .stop-btn {
+            background-color: #f44336;
+            color: white;
+        }
+        
+        .stop-btn:hover {
+            background-color: #d32f2f;
+            transform: translateY(-2px);
+        }
+        
+        .download-btn {
+            background-color: #2196F3;
+            color: white;
+        }
+        
+        .download-btn:hover {
+            background-color: #0b7dda;
+            transform: translateY(-2px);
+        }
+        
+        .setting-group {
+            margin-bottom: 20px;
+            padding: 15px;
+            background-color: #f9f9f9;
+            border-radius: 10px;
+            border-left: 4px solid #1a2a6c;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #444;
+        }
+        
+        select, input[type="range"] {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+            background-color: white;
+        }
+        
+        .range-value {
+            display: inline-block;
+            width: 40px;
+            text-align: center;
+            font-weight: bold;
+            color: #1a2a6c;
+        }
+        
+        .range-container {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .voice-characters {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin-top: 10px;
+        }
+        
+        .voice-option {
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-align: center;
+        }
+        
+        .voice-option:hover {
+            border-color: #1a2a6c;
+            background-color: #f0f5ff;
+        }
+        
+        .voice-option.selected {
+            border-color: #1a2a6c;
+            background-color: #e1ecff;
+            font-weight: bold;
+        }
+        
+        .emotion-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 10px;
+        }
+        
+        .emotion-btn {
+            padding: 8px 12px;
+            border: 1px solid #ddd;
+            border-radius: 20px;
+            background-color: white;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 14px;
+        }
+        
+        .emotion-btn:hover {
+            background-color: #f0f0f0;
+        }
+        
+        .emotion-btn.selected {
+            background-color: #1a2a6c;
+            color: white;
+            border-color: #1a2a6c;
+        }
+        
+        .preview-section {
+            margin-top: 30px;
+            padding: 20px;
+            background-color: #f9f9f9;
+            border-radius: 10px;
+            border-left: 5px solid #1a2a6c;
+        }
+        
+        .preview-section h3 {
+            margin-bottom: 15px;
+            color: #1a2a6c;
+        }
+        
+        .preview-text {
+            font-style: italic;
+            color: #666;
+            line-height: 1.5;
+        }
+        
+        footer {
+            text-align: center;
+            padding: 20px;
+            color: #666;
+            font-size: 0.9rem;
+            border-top: 1px solid #eee;
+        }
+        
+        .voice-preview {
+            margin-top: 10px;
+            padding: 10px;
+            background-color: #e9f5ff;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+        
+        .voice-preview:hover {
+            background-color: #d4edff;
+        }
+        
+        .highlight {
+            color: #1a2a6c;
+            font-weight: bold;
+        }
+        
+        .large-text-btn {
+            background-color: #9C27B0;
+            color: white;
+            margin-top: 10px;
+        }
+        
+        .large-text-btn:hover {
+            background-color: #7b1fa2;
+        }
+        
+        .status-indicator {
+            padding: 10px;
+            border-radius: 5px;
+            text-align: center;
+            margin-top: 10px;
+            font-weight: bold;
+        }
+        
+        .speaking {
+            background-color: #e8f5e9;
+            color: #2e7d32;
+        }
+        
+        .paused {
+            background-color: #fff3e0;
+            color: #ef6c00;
+        }
+        
+        .stopped {
+            background-color: #ffebee;
+            color: #c62828;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Expressive Text-to-Speech Converter</h1>
+            <p class="subtitle">Transform your text into expressive audio with 6 unique character voices and emotional variations</p>
+        </header>
+        
+        <div class="main-content">
+            <div class="input-section">
+                <h2>Enter Your Text</h2>
+                <textarea id="text-input" placeholder="Type or paste your text here...">Welcome to the advanced Text-to-Speech converter! This tool allows you to convert any text into expressive audio with multiple character voices and emotions. Try selecting different characters and emotions to hear how the same text can sound completely different!</textarea>
+                <div class="char-count"><span id="char-count">0</span> characters</div>
+                
+                <div class="control-buttons">
+                    <button id="play-btn" class="play-btn">Play</button>
+                    <button id="pause-btn" class="pause-btn">Pause</button>
+                    <button id="stop-btn" class="stop-btn">Stop</button>
+                    <button id="download-btn" class="download-btn">Download</button>
+                    <button id="large-text-btn" class="large-text-btn">Generate Long Text</button>
+                </div>
+                
+                <div id="status-indicator" class="status-indicator stopped">Ready</div>
+            </div>
+            
+            <div class="settings-section">
+                <h2>Voice & Emotion Settings</h2>
+                
+                <div class="setting-group">
+                    <label>Select Character Voice</label>
+                    <div class="voice-characters">
+                        <div class="voice-option selected" data-voice="old-man">Old Man (Deep, Expressive)</div>
+                        <div class="voice-option" data-voice="young-man">Young Man (Energetic)</div>
+                        <div class="voice-option" data-voice="old-lady">Old Lady (Warm, Expressive)</div>
+                        <div class="voice-option" data-voice="young-lady">Young Lady (Clear, Attractive)</div>
+                        <div class="voice-option" data-voice="small-boy">Small Boy (Cute, Playful)</div>
+                        <div class="voice-option" data-voice="little-girl">Little Girl (Cute, Attractive)</div>
+                    </div>
+                </div>
+                
+                <div class="setting-group">
+                    <label>Select Emotion</label>
+                    <div class="emotion-buttons">
+                        <div class="emotion-btn selected" data-emotion="neutral">Neutral</div>
+                        <div class="emotion-btn" data-emotion="happy">Happy</div>
+                        <div class="emotion-btn" data-emotion="sad">Sad</div>
+                        <div class="emotion-btn" data-emotion="excited">Excited</div>
+                        <div class="emotion-btn" data-emotion="angry">Angry</div>
+                        <div class="emotion-btn" data-emotion="fearful">Fearful</div>
+                        <div class="emotion-btn" data-emotion="surprised">Surprised</div>
+                        <div class="emotion-btn" data-emotion="whispering">Whispering</div>
+                    </div>
+                </div>
+                
+                <div class="setting-group">
+                    <label for="rate-slider">Speech Rate <span id="rate-value" class="range-value">1.0</span></label>
+                    <div class="range-container">
+                        <span>Slow</span>
+                        <input type="range" id="rate-slider" min="0.5" max="2" step="0.1" value="1.0">
+                        <span>Fast</span>
+                    </div>
+                </div>
+                
+                <div class="setting-group">
+                    <label for="pitch-slider">Pitch <span id="pitch-value" class="range-value">1.0</span></label>
+                    <div class="range-container">
+                        <span>Low</span>
+                        <input type="range" id="pitch-slider" min="0.5" max="2" step="0.1" value="1.0">
+                        <span>High</span>
+                    </div>
+                </div>
+                
+                <div class="setting-group">
+                    <label for="volume-slider">Volume <span id="volume-value" class="range-value">1.0</span></label>
+                    <div class="range-container">
+                        <span>Quiet</span>
+                        <input type="range" id="volume-slider" min="0" max="1" step="0.1" value="1.0">
+                        <span>Loud</span>
+                    </div>
+                </div>
+                
+                <div class="preview-section">
+                    <h3>Voice Preview</h3>
+                    <p class="preview-text">Click below to preview the selected voice and emotion:</p>
+                    <div class="voice-preview" id="voice-preview">
+                        "Hello! This is a preview of how I sound with the current settings. Notice how the emotion changes my tone and delivery!"
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <footer>
+            <p>Expressive Text-to-Speech Converter &copy; 2023 | Uses advanced voice modulation techniques</p>
+        </footer>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // DOM Elements
+            const textInput = document.getElementById('text-input');
+            const charCount = document.getElementById('char-count');
+            const playBtn = document.getElementById('play-btn');
+            const pauseBtn = document.getElementById('pause-btn');
+            const stopBtn = document.getElementById('stop-btn');
+            const downloadBtn = document.getElementById('download-btn');
+            const largeTextBtn = document.getElementById('large-text-btn');
+            const rateSlider = document.getElementById('rate-slider');
+            const pitchSlider = document.getElementById('pitch-slider');
+            const volumeSlider = document.getElementById('volume-slider');
+            const rateValue = document.getElementById('rate-value');
+            const pitchValue = document.getElementById('pitch-value');
+            const volumeValue = document.getElementById('volume-value');
+            const voicePreview = document.getElementById('voice-preview');
+            const statusIndicator = document.getElementById('status-indicator');
+            
+            // Voice and emotion elements
+            const voiceOptions = document.querySelectorAll('.voice-option');
+            const emotionButtons = document.querySelectorAll('.emotion-btn');
+            
+            // Initialize speech synthesis
+            const synth = window.speechSynthesis;
+            let utterance = null;
+            let isPlaying = false;
+            let selectedVoice = 'old-man';
+            let selectedEmotion = 'neutral';
+            
+            // Update character count
+            function updateCharCount() {
+                charCount.textContent = textInput.value.length;
+            }
+            
+            textInput.addEventListener('input', updateCharCount);
+            updateCharCount();
+            
+            // Update range value displays
+            rateSlider.addEventListener('input', function() {
+                rateValue.textContent = this.value;
+            });
+            
+            pitchSlider.addEventListener('input', function() {
+                pitchValue.textContent = this.value;
+            });
+            
+            volumeSlider.addEventListener('input', function() {
+                volumeValue.textContent = this.value;
+            });
+            
+            // Voice selection
+            voiceOptions.forEach(option => {
+                option.addEventListener('click', function() {
+                    voiceOptions.forEach(opt => opt.classList.remove('selected'));
+                    this.classList.add('selected');
+                    selectedVoice = this.getAttribute('data-voice');
+                });
+            });
+            
+            // Emotion selection
+            emotionButtons.forEach(button => {
+                button.addEventListener('click', function() {
+                    emotionButtons.forEach(btn => btn.classList.remove('selected'));
+                    this.classList.add('selected');
+                    selectedEmotion = this.getAttribute('data-emotion');
+                });
+            });
+            
+            // Apply voice characteristics based on selection
+            function applyVoiceCharacteristics(utterance, voice, emotion) {
+                // Base settings for each voice
+                switch(voice) {
+                    case 'old-man':
+                        utterance.rate = Math.max(0.7, parseFloat(rateSlider.value) * 0.9);
+                        utterance.pitch = Math.max(0.6, parseFloat(pitchSlider.value) * 0.8);
+                        break;
+                    case 'young-man':
+                        utterance.rate = parseFloat(rateSlider.value) * 1.1;
+                        utterance.pitch = parseFloat(pitchSlider.value) * 1.1;
+                        break;
+                    case 'old-lady':
+                        utterance.rate = Math.max(0.8, parseFloat(rateSlider.value) * 0.95);
+                        utterance.pitch = parseFloat(pitchSlider.value) * 1.05;
+                        break;
+                    case 'young-lady':
+                        utterance.rate = parseFloat(rateSlider.value);
+                        utterance.pitch = parseFloat(pitchSlider.value) * 1.2;
+                        break;
+                    case 'small-boy':
+                        utterance.rate = parseFloat(rateSlider.value) * 1.2;
+                        utterance.pitch = parseFloat(pitchSlider.value) * 1.4;
+                        break;
+                    case 'little-girl':
+                        utterance.rate = parseFloat(rateSlider.value) * 1.15;
+                        utterance.pitch = parseFloat(pitchSlider.value) * 1.5;
+                        break;
+                }
+                
+                // Apply emotion modifications
+                switch(emotion) {
+                    case 'happy':
+                        utterance.rate *= 1.1;
+                        utterance.pitch *= 1.1;
+                        break;
+                    case 'sad':
+                        utterance.rate *= 0.85;
+                        utterance.pitch *= 0.9;
+                        break;
+                    case 'excited':
+                        utterance.rate *= 1.2;
+                        utterance.pitch *= 1.15;
+                        break;
+                    case 'angry':
+                        utterance.rate *= 1.05;
+                        utterance.pitch *= 0.95;
+                        break;
+                    case 'fearful':
+                        utterance.rate *= 1.1;
+                        utterance.pitch *= 1.2;
+                        break;
+                    case 'surprised':
+                        utterance.rate *= 0.9;
+                        utterance.pitch *= 1.3;
+                        break;
+                    case 'whispering':
+                        utterance.rate *= 0.8;
+                        utterance.volume = Math.max(0.3, parseFloat(volumeSlider.value) * 0.5);
+                        break;
+                }
+                
+                // Ensure values are within bounds
+                utterance.rate = Math.max(0.5, Math.min(2, utterance.rate));
+                utterance.pitch = Math.max(0.5, Math.min(2, utterance.pitch));
+                utterance.volume = Math.max(0, Math.min(1, utterance.volume || parseFloat(volumeSlider.value)));
+            }
+            
+            // Play text as speech
+            function playText() {
+                if (isPlaying) {
+                    synth.resume();
+                    statusIndicator.textContent = "Playing";
+                    statusIndicator.className = "status-indicator speaking";
+                    return;
+                }
+                
+                const text = textInput.value.trim();
+                if (text === '') {
+                    alert('Please enter some text to convert to speech.');
+                    return;
+                }
+                
+                // Stop any ongoing speech
+                synth.cancel();
+                
+                // Create new utterance
+                utterance = new SpeechSynthesisUtterance(text);
+                
+                // Apply voice characteristics based on selection
+                applyVoiceCharacteristics(utterance, selectedVoice, selectedEmotion);
+                
+                // Event listeners for the utterance
+                utterance.onstart = function() {
+                    isPlaying = true;
+                    playBtn.textContent = 'Resume';
+                    statusIndicator.textContent = "Playing";
+                    statusIndicator.className = "status-indicator speaking";
+                };
+                
+                utterance.onend = function() {
+                    isPlaying = false;
+                    playBtn.textContent = 'Play';
+                    statusIndicator.textContent = "Finished";
+                    statusIndicator.className = "status-indicator stopped";
+                };
+                
+                utterance.onpause = function() {
+                    statusIndicator.textContent = "Paused";
+                    statusIndicator.className = "status-indicator paused";
+                };
+                
+                utterance.onresume = function() {
+                    statusIndicator.textContent = "Playing";
+                    statusIndicator.className = "status-indicator speaking";
+                };
+                
+                utterance.onerror = function(event) {
+                    console.error('Speech synthesis error:', event);
+                    isPlaying = false;
+                    playBtn.textContent = 'Play';
+                    statusIndicator.textContent = "Error";
+                    statusIndicator.className = "status-indicator stopped";
+                    alert('An error occurred during speech synthesis. Please try again.');
+                };
+                
+                // Speak the text
+                synth.speak(utterance);
+            }
+            
+            // Pause speech
+            function pauseSpeech() {
+                if (synth.speaking && !synth.paused) {
+                    synth.pause();
+                    pauseBtn.textContent = 'Resume';
+                    statusIndicator.textContent = "Paused";
+                    statusIndicator.className = "status-indicator paused";
+                } else if (synth.paused) {
+                    synth.resume();
+                    pauseBtn.textContent = 'Pause';
+                    statusIndicator.textContent = "Playing";
+                    statusIndicator.className = "status-indicator speaking";
+                }
+            }
+            
+            // Stop speech
+            function stopSpeech() {
+                synth.cancel();
+                isPlaying = false;
+                playBtn.textContent = 'Play';
+                pauseBtn.textContent = 'Pause';
+                statusIndicator.textContent = "Stopped";
+                statusIndicator.className = "status-indicator stopped";
+            }
+            
+            // Download audio (simulated - in a real implementation, you would use a TTS service)
+            function downloadAudio() {
+                const text = textInput.value.trim();
+                if (text === '') {
+                    alert('Please enter some text to convert to speech.');
+                    return;
+                }
+                
+                // In a real implementation, this would generate and download an audio file
+                // For this demo, we'll just show an alert
+                alert('In a full implementation, this would download the audio file. For this demo, we are using the browser\'s built-in speech synthesis which doesn\'t support direct audio download.');
+            }
+            
+            // Generate long text
+            function generateLongText() {
+                const longText = "This is a sample of a longer text passage that could be used for testing the text-to-speech capabilities. ".repeat(50);
+                textInput.value = longText;
+                updateCharCount();
+                alert('Long text generated! You can now play it to test the text-to-speech with extended content.');
+            }
+            
+            // Preview voice
+            function previewVoice() {
+                const previewText = voicePreview.textContent;
+                
+                // Stop any ongoing speech
+                synth.cancel();
+                
+                // Create new utterance for preview
+                const previewUtterance = new SpeechSynthesisUtterance(previewText);
+                
+                // Apply voice characteristics based on selection
+                applyVoiceCharacteristics(previewUtterance, selectedVoice, selectedEmotion);
+                
+                // Speak the preview text
+                synth.speak(previewUtterance);
+            }
+            
+            // Event listeners
+            playBtn.addEventListener('click', playText);
+            pauseBtn.addEventListener('click', pauseSpeech);
+            stopBtn.addEventListener('click', stopSpeech);
+            downloadBtn.addEventListener('click', downloadAudio);
+            largeTextBtn.addEventListener('click', generateLongText);
+            voicePreview.addEventListener('click', previewVoice);
+            
+            // Initialize with a sample text
+            textInput.focus();
+        });
+    </script>
+</body>
+</html>
